@@ -493,7 +493,7 @@ function renderHwPic() {
   $('#hwPic').innerHTML =
     '<button class="btn" id="picPlay" style="font-size:1.4rem; padding:.7rem 1.8rem;">🔊 Nghe</button>' +
     '<div class="choice-row">' +
-    opts.map(o => '<button class="choice small" data-p="' + o.p + '">' + o.e + '<span class="lbl">' + o.v + '</span></button>').join('') +
+    opts.map(o => '<button class="choice small" data-p="' + o.p + '">' + o.e + '<span class="lbl hanzi">' + o.h + '</span></button>').join('') +
     '</div>' +
     '<p class="feedback" id="picFb"></p>' +
     '<button class="btn ghost" id="picNext">Câu tiếp →</button>';
