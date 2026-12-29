@@ -586,7 +586,7 @@ function renderRead() {
     '<p class="muted">Đọc to thẻ pinyin này xem là từ gì?</p>' +
     '<div class="qpy"><span class="py-wrap">' + coloredPinyin(w) + '</span></div>' +
     '<div class="choice-row">' +
-    opts.map(o => '<button class="choice small" data-p="' + o.p + '">' + o.e + '<span class="lbl">' + o.v + '</span></button>').join('') +
+    opts.map(o => '<button class="choice small" data-p="' + o.p + '">' + o.e + '<span class="lbl hanzi">' + o.h + '</span></button>').join('') +
     '</div>' +
     '<p class="feedback" id="readFb"></p>' +
     '<button class="btn ghost" id="readNext" hidden>Câu tiếp →</button>';
@@ -600,7 +600,7 @@ function renderRead() {
     if (c.dataset.p === w.p) {
       readLocked = true;
       c.classList.add('right');
-      fb.innerHTML = '🎉 Bé đọc chuẩn! <b class="py-wrap">' + coloredPinyin(w) + '</b> <span class="hanzi">' + w.h + '</span> là ' + w.v + '.';
+      fb.innerHTML = '🎉 Bé đọc chuẩn! <b class="py-wrap">' + coloredPinyin(w) + '</b> <span class="hanzi">' + w.h + '</span>.';
       fb.className = 'feedback ok';
       $('#readNext').hidden = false;
       speak(w.h);
