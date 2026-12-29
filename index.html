@@ -1,0 +1,621 @@
+<title>Pinyin Vui Vẻ 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Bài tập về nhà pinyin online cho trẻ 6–7 tuổi: thanh mẫu n l g k h j q x và zhi chi shi ri, vận mẫu a o e i u ü ai ei ui ao ou iu ie üe. Trẻ làm trực tiếp trên link, có phần nghe và điền từ thiếu, máy chấm điểm từng câu.">
+<style>
+/* ---- Design plan ----
+   Giữ hệ bài 1–3 (nền giấy ấm, 4 màu thanh điệu: 1 đỏ, 2 teal, 3 xanh dương, 4 tím).
+   Bổ sung cho dạng BTVN online: thanh tiến độ dán đầu, thẻ câu hỏi lớn, chip đáp án,
+   trạng thái đúng/sai bằng màu + icon. Type: Baloo 2 + Nunito. */
+:root {
+  --bg: #FFF7E9;
+  --card: #FFFFFF;
+  --fg: #3B2E25;
+  --muted: #8A7A6D;
+  --line: #F0E2CC;
+  --soft: #FFEFD6;
+  --accent: #F4772E;
+  --accent-soft: #FFE3CC;
+  --t1: #EF476F;
+  --t2: #1FA99C;
+  --t3: #3A86FF;
+  --t4: #8338EC;
+  --ok: #1FA99C;
+  --no: #EF476F;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 3rem;
+}
+.wrap { max-width: 720px; margin: 0 auto; }
+h1, h2, h3, .py, .btn, .tab { font-family: 'Baloo 2', 'Nunito', sans-serif; }
+h1 { font-size: 1.7rem; margin: 1.1rem 0 .2rem; }
+h2 { font-size: 1.25rem; margin: 1.6rem 0 .6rem; }
+h3 { font-size: 1.05rem; margin: 1.1rem 0 .5rem; }
+p { margin: .4rem 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.hanzi { font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+
+nav { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-top: env(safe-area-inset-top, 0px); }
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg); z-index: 11;
+}
+.tabs { display: flex; gap: .5rem; overflow-x: auto; padding: .8rem 0 .6rem; }
+.tab {
+  border: 2px solid var(--line); background: var(--card); color: var(--fg);
+  border-radius: 999px; padding: .45rem 1rem; font-weight: 600;
+  font-size: .95rem; white-space: nowrap; cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 1rem; }
+.grid { display: grid; gap: .7rem; }
+.g5 { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+.g2 { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+.btn {
+  border: 2px solid var(--accent); background: var(--accent); color: #fff;
+  border-radius: 12px; padding: .45rem 1rem; font-size: 1rem; font-weight: 600;
+  font-family: 'Baloo 2', sans-serif; cursor: pointer;
+}
+.btn.ghost { background: var(--card); color: var(--accent); }
+.snd {
+  border: 1.5px solid var(--line); background: var(--soft);
+  border-radius: 999px; width: 2.1rem; height: 2.1rem; cursor: pointer;
+  font-size: 1rem; line-height: 1; flex: none;
+}
+.snd:active { transform: scale(.92); }
+
+.tile { display: flex; flex-direction: column; align-items: center; gap: .2rem; text-align: center; }
+.tile .py { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+.tile .zh { font-size: 1.15rem; color: var(--muted); }
+.tile .row { display: flex; align-items: center; gap: .45rem; }
+
+.t1 { color: var(--t1); } .t2 { color: var(--t2); } .t3 { color: var(--t3); } .t4 { color: var(--t4); }
+.tone {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.6rem; height: 1.6rem; border-radius: 999px; color: #fff;
+  font-size: .85rem; font-weight: 700; font-family: 'Baloo 2', sans-serif;
+}
+.tone.b1 { background: var(--t1); } .tone.b2 { background: var(--t2); }
+.tone.b3 { background: var(--t3); } .tone.b4 { background: var(--t4); }
+.tone.b0 { background: var(--muted); width: auto; padding: 0 .5rem; font-size: .7rem; }
+
+.tone-guide { display: grid; gap: .6rem; }
+.tg-row { display: flex; align-items: center; gap: .8rem; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .55rem .8rem; }
+.tg-row .py { font-size: 1.5rem; font-weight: 700; min-width: 4.5rem; }
+.tg-row .desc { flex: 1; font-size: .92rem; min-width: 0; }
+.tg-row .arrow { font-size: 1.5rem; font-weight: 700; }
+.a1 { color: var(--t1); } .a2 { color: var(--t2); } .a3 { color: var(--t3); } .a4 { color: var(--t4); }
+
+.group-label { display: flex; align-items: center; gap: .6rem; margin-top: 1.4rem; }
+.group-label h2 { margin: 0; }
+.group-label .line { flex: 1; height: 2px; background: var(--line); }
+.note { background: var(--soft); border-radius: 14px; padding: .8rem 1rem; font-size: .92rem; margin: .8rem 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ===== BTVN online ===== */
+.scorebar {
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + 3.6rem); z-index: 9;
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  background: var(--accent); color: #fff; border-radius: 14px;
+  padding: .6rem 1rem; font-weight: 700; font-family: 'Baloo 2', sans-serif;
+  box-shadow: 0 2px 8px rgba(59,46,37,.15);
+}
+.scorebar .bar { flex: 1; min-width: 120px; height: .6rem; background: rgba(255,255,255,.3); border-radius: 999px; overflow: hidden; }
+.scorebar .bar i { display: block; height: 100%; background: #fff; border-radius: 999px; transition: width .3s; }
+.quiz { max-width: 480px; margin: 0 auto; text-align: center; }
+.qem { font-size: 3.4rem; line-height: 1.1; margin: .4rem 0; }
+.qpy { font-size: 2.6rem; font-weight: 700; letter-spacing: .04em; margin: .4rem 0; }
+.qpy .blank {
+  display: inline-block; min-width: 3.2em; border-bottom: 4px dashed var(--accent);
+  color: var(--muted); text-align: center; font-weight: 700;
+}
+.qpy .filled-ok { border-bottom: 4px solid var(--ok); }
+.qpy .filled-no { border-bottom: 4px solid var(--no); }
+.choice-row { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+.choice {
+  font-family: 'Baloo 2', sans-serif; font-size: 1.25rem; font-weight: 700;
+  width: 4.6rem; height: 4.6rem; border-radius: 16px; border: 2.5px solid var(--line);
+  background: var(--card); color: var(--fg); cursor: pointer;
+}
+.choice .ar { display: block; font-size: 1.5rem; line-height: 1; }
+.choice.tn { font-size: 1.5rem; }
+.choice.small { width: 6.4rem; height: auto; padding: .8rem .4rem; font-size: 2.4rem; }
+.choice.wide { width: auto; min-width: 7rem; height: auto; padding: .8rem 1.1rem; font-size: 1.35rem; }
+.choice.chip { width: auto; min-width: 5.5rem; height: auto; padding: .7rem 1rem; font-size: 1.35rem; }
+.choice .lbl { display: block; font-size: .78rem; font-family: 'Nunito', sans-serif; font-weight: 600; color: var(--muted); }
+.choice.right { border-color: var(--ok); background: #E2F7F3; }
+.choice.wrong { border-color: var(--no); background: #FDE7EC; animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.feedback { min-height: 1.6rem; font-weight: 700; margin-top: .4rem; }
+.feedback.ok { color: var(--ok); } .feedback.no { color: var(--no); }
+.qhead { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .2rem; }
+.qnum { font-family: 'Baloo 2', sans-serif; font-weight: 700; color: var(--accent); font-size: .95rem; }
+.qdone { color: var(--ok); font-weight: 700; font-size: .95rem; }
+.secmeta { font-size: .9rem; color: var(--muted); }
+.done-banner {
+  background: #E2F7F3; border: 2px solid var(--ok); border-radius: 16px;
+  padding: 1rem 1.2rem; text-align: center; font-weight: 700; margin: 1rem 0;
+}
+
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-width: 480px; margin: 0 auto; }
+</style>
+
+<div class="wrap">
+  <nav>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="on">📖 Ôn bài</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="btvn">✍️ Bài tập về nhà</button>
+    </div>
+  </nav>
+
+  <h1>Pinyin Vui Vẻ 4 — BTVN 🏠</h1>
+  <p class="muted">Bài tập về nhà online · Thanh mẫu n l g k h j q x và âm tiết zhi chi shi ri · Vận mẫu a o e i u ü ai ei ui ao ou iu ie üe · 4 thanh điệu</p>
+  <div class="note">✍️ Bé làm bài <b>trực tiếp tại đây</b> — máy sẽ chấm từng câu và ghi điểm ở thanh tiến độ. Bé bấm 🔊 để nghe, chọn đáp án, hết bài nhớ chụp màn hình phần kết quả gửi cô nhé! Nếu máy chưa có giọng tiếng Trung, mở trang bằng Chrome.</div>
+
+  <!-- ================= TAB 1: ÔN BÀI ================= -->
+  <section id="tab-on">
+    <h2>1 · Thanh mẫu &amp; âm tiết zhi chi shi ri</h2>
+    <p class="muted">Bấm loa để nghe từ ví dụ. zhì chī shī rì đọc với lưỡi uốn ngược lên!</p>
+    <div class="grid g5" id="initials"></div>
+    <h3>Âm tiết nhận biết trọn vẹn: zhi · chi · shi · ri</h3>
+    <div class="grid g5" id="wholeSyl"></div>
+
+    <h2>2 · Vận mẫu (âm vần)</h2>
+    <div class="grid g5" id="finals"></div>
+    <div class="note">
+      📌 <b>Mẹo ghép âm bài này:</b><br>
+      • <b>zhi chi shi ri</b> — i sau zh ch sh r không đọc "i" mà đọc dài trầm đặc biệt, học trọn cả âm tiết.<br>
+      • <b>ü</b> với j q x viết thành u nhưng vẫn đọc ü: <b>qù</b> 去 (đi). Với n, l thì viết thẳng ü: <b>nǚ</b> 女 (con gái), <b>lǜ</b> 绿 (xanh).<br>
+      • <b>ie</b> = i + e (dié 蝶, jiě 姐) · <b>üe</b> = ü + e (xuě 雪) · <b>iu</b> = i + ou (niú 牛) · <b>ui</b> = u + ei (shuǐ 水).
+    </div>
+
+    <h2>3 · 4 thanh điệu</h2>
+    <p class="muted">Cùng một âm chī, đổi thanh điệu là đổi nghĩa. Nghe từng thanh nhé:</p>
+    <div class="tone-guide" id="toneGuide"></div>
+
+    <h2>4 · Thang âm chi – shi – jie – xue</h2>
+    <p class="muted">Đọc theo thang: ngang – lên – lún – rơi. Bấm từng ô để nghe.</p>
+    <div class="grid g3" id="ladders"></div>
+  </section>
+
+  <!-- ================= TAB 2: BÀI TẬP VỀ NHÀ ================= -->
+  <section id="tab-btvn" hidden>
+    <div class="scorebar">
+      <span id="scoreText">Đã làm 0/28 · Đúng 0 ⭐</span>
+      <span class="bar"><i id="scoreFill" style="width:0%"></i></span>
+    </div>
+    <div id="doneBanner" class="done-banner" hidden></div>
+
+    <h2>✏️ Bài 1 · Nghe và điền từ thiếu (10 câu)</h2>
+    <p class="muted">Bấm 🔊 nghe từ, nhìn hình gợi ý, rồi bấm âm còn thiếu để điền vào chỗ trống.</p>
+    <div class="card quiz" id="hwFill"></div>
+
+    <h2>✏️ Bài 2 · Nghe và chọn tranh (5 câu)</h2>
+    <p class="muted">Nghe một từ — đó là tranh nào?</p>
+    <div class="card quiz" id="hwPic"></div>
+
+    <h2>✏️ Bài 3 · Nghe và khoanh thanh điệu (8 câu)</h2>
+    <p class="muted">Nghe âm tiết, rồi chọn thanh điệu đúng.</p>
+    <div class="card quiz" id="hwTone"></div>
+
+    <h2>✏️ Bài 4 · Đọc pinyin rồi chọn nghĩa (5 câu)</h2>
+    <p class="muted">Lần này không có loa trước khi trả lời! Bé đọc thẻ pinyin bằng mắt, rồi chọn tranh đúng.</p>
+    <div class="card quiz" id="hwRead"></div>
+
+    <div id="endBanner" class="done-banner" hidden></div>
+  </section>
+</div>
+
+<script>
+// ================= DỮ LIỆU =================
+// p = pinyin đầy đủ, s = các âm tiếng, h = chữ Hán, e = emoji, v = nghĩa tiếng Việt
+const WORDS = [
+  {p:'húdié',    s:['hú','dié'],    h:'蝴蝶', e:'🦋', v:'con bướm'},
+  {p:'jiějie',   s:['jiě','jie'],   h:'姐姐', e:'👧', v:'chị gái'},
+  {p:'nǚhái',    s:['nǚ','hái'],    h:'女孩', e:'🧒', v:'bé gái'},
+  {p:'báixuě',   s:['bái','xuě'],   h:'白雪', e:'❄️', v:'tuyết trắng'},
+  {p:'hǎochī',   s:['hǎo','chī'],   h:'好吃', e:'😋', v:'ngon'},
+  {p:'lǎoshī',   s:['lǎo','shī'],   h:'老师', e:'👩‍🏫', v:'cô giáo'},
+  {p:'shuǐchí',  s:['shuǐ','chí'],  h:'水池', e:'🏊', v:'bể nước'},
+  {p:'qìchē',    s:['qì','chē'],    h:'汽车', e:'🚗', v:'ô tô'},
+  {p:'xiǎozhū',  s:['xiǎo','zhū'],  h:'小猪', e:'🐷', v:'heo con'},
+  {p:'dàshù',    s:['dà','shù'],    h:'大树', e:'🌳', v:'cây to'},
+  {p:'shuǐniú',  s:['shuǐ','niú'],  h:'水牛', e:'🐃', v:'con trâu'},
+  {p:'niúnǎi',   s:['niú','nǎi'],   h:'牛奶', e:'🥛', v:'sữa bò'},
+  {p:'xiǎoniǎo', s:['xiǎo','niǎo'], h:'小鸟', e:'🐦', v:'chim non'},
+  {p:'shuìjiào', s:['shuì','jiào'], h:'睡觉', e:'😴', v:'ngủ'},
+  {p:'hēshuǐ',   s:['hē','shuǐ'],   h:'喝水', e:'💧', v:'uống nước'},
+  {p:'xiǎohóu',  s:['xiǎo','hóu'],  h:'小猴', e:'🐵', v:'khỉ con'},
+  {p:'hǎiguī',   s:['hǎi','guī'],   h:'海龟', e:'🐢', v:'rùa biển'},
+  {p:'gāolóu',   s:['gāo','lóu'],   h:'高楼', e:'🏢', v:'nhà cao tầng'},
+  {p:'kuàilái',  s:['kuài','lái'],  h:'快来', e:'🏃', v:'nhanh lên!'},
+];
+const INITIALS = [
+  {z:'n', w:2},  {z:'l', w:17}, {z:'g', w:16}, {z:'k', w:18},
+  {z:'h', w:14}, {z:'j', w:1},  {z:'q', w:7},  {z:'x', w:15},
+];
+const WHOLE = [
+  {z:'zhi', raw:{h:'知', v:'biết — zhī'}},
+  {z:'chi', raw:{h:'吃', v:'ăn — chī'}},
+  {z:'shi', raw:{h:'十', v:'số 10 — shí'}},
+  {z:'ri',  raw:{h:'日', v:'mặt trời — rì'}},
+];
+const FINALS = [
+  {z:'a',  w:9},   {z:'o',  raw:{h:'婆婆', v:'bà ngoại — pópo'}},
+  {z:'e',  w:14},  {z:'i',  w:7},   {z:'u',  w:0},
+  {z:'ü',  w:2},   {z:'ai', w:16},  {z:'ei', raw:{h:'美', v:'xinh đẹp — měi'}},
+  {z:'ui', w:6},   {z:'ao', w:8},   {z:'ou', w:17},
+  {z:'iu', w:11},  {z:'ie', w:0},   {z:'üe', w:3},
+];
+const LADDERS = [
+  {name:'chi', cells:[{py:'chī',h:'吃'},{py:'chí',h:'池'},{py:'chǐ',h:'尺'},{py:'chì',h:'翅'}]},
+  {name:'shi', cells:[{py:'shī',h:'师'},{py:'shí',h:'十'},{py:'shǐ',h:'使'},{py:'shì',h:'是'}]},
+  {name:'jie', cells:[{py:'jiē',h:'街'},{py:'jiě',h:'姐'},{py:'jiè',h:'借'}]},
+  {name:'xue', cells:[{py:'xuē',h:'靴'},{py:'xué',h:'学'},{py:'xuě',h:'雪'}]},
+];
+const TONE_INFO = [
+  {t:1, py:'chī', zh:'吃', ar:'→', name:'Thanh 1 — cao và đều', desc:'Giữ giọng cao thẳng như hát một nốt dài: chīīī…'},
+  {t:2, py:'chí', zh:'池', ar:'↗', name:'Thanh 2 — đi lên', desc:'Giọng đi từ thấp lên cao, như hỏi "hả?": chí!'},
+  {t:3, py:'chǐ', zh:'尺', ar:'↘↗', name:'Thanh 3 — lún xuống rồi lên', desc:'Giọng chìm xuống thấp rồi hơi hất lên: chǐǐ.'},
+  {t:4, py:'chì', zh:'翅', ar:'↘', name:'Thanh 4 — rơi mạnh xuống', desc:'Giọng đập thẳng xuống như mới "hết rồi!": chì!'},
+];
+
+// ================= TIỆN ÍCH =================
+const $ = (sel) => document.querySelector(sel);
+function toneOf(syl) {
+  const m = syl.normalize('NFD').replace(/[\u0308\u0311]/g, '').match(/[\u0300-\u036f]/);
+  if (m) {
+    const c = m[0];
+    if ('\u0304' === c) return 1;
+    if ('\u0301' === c || '\u030D' === c) return 2;
+    if ('\u030C' === c) return 3;
+    if ('\u0300' === c || '\u030F' === c) return 4;
+  }
+  return 0;
+}
+function toneClass(t) { return t >= 1 && t <= 4 ? 't' + t : ''; }
+function unmark(s) {
+  return s.normalize('NFD').replace(/u\u0308/g, '\u0001')
+    .replace(/[\u0300-\u036f]/g, '').replace(/\u2019/g, '')
+    .replace(/\u0001/g, 'ü');
+}
+function coloredPinyin(w) {
+  return w.s.map(s => '<span class="py ' + toneClass(toneOf(s)) + '">' + s + '</span>').join('');
+}
+function randWord(exclude) {
+  const pool = WORDS.filter(w => w !== exclude);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function twoOthers(w) {
+  const a = randWord(w);
+  let b = randWord(w);
+  while (b === a) b = randWord(w);
+  return [a, b];
+}
+
+// ================= TIẾNG ĐỌC =================
+let zhVoice = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    zhVoice = vs.find(v => v.lang === 'zh-CN' && /female|Xiaoxiao|Huihui|Yaoyao/i.test(v.name))
+      || vs.find(v => v.lang === 'zh-CN') || vs.find(v => v.lang && v.lang.startsWith('zh')) || null;
+  } catch (e) { zhVoice = null; }
+}
+if ('speechSynthesis' in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (zhVoice) u.voice = zhVoice;
+    u.lang = 'zh-CN';
+    u.rate = 0.75;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ================= TAB NAV =================
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b === btn));
+    ['on','btvn'].forEach(id => {
+      document.getElementById('tab-' + id).hidden = (id !== btn.dataset.tab);
+    });
+    window.scrollTo({top: 0});
+  });
+});
+
+// ================= TAB 1: ÔN BÀI =================
+function tileHTML(label, w) {
+  return '<div class="tile card"><div class="row"><b class="py" style="font-size:1.9rem;">' + label + '</b>' +
+    '<button class="snd" data-say="' + w.h + '" aria-label="Nghe ' + w.v + '">🔊</button></div>' +
+    '<span class="zh hanzi">' + w.h + '</span><span class="vi muted" style="font-size:.8rem;">' + w.v + '</span></div>';
+}
+$('#initials').innerHTML = INITIALS.map(i => tileHTML(i.z, WORDS[i.w])).join('');
+$('#wholeSyl').innerHTML = WHOLE.map(s => tileHTML(s.z, s.raw)).join('');
+$('#finals').innerHTML = FINALS.map(f => tileHTML(f.z, f.raw || WORDS[f.w])).join('');
+
+$('#toneGuide').innerHTML = TONE_INFO.map(t =>
+  '<div class="tg-row"><span class="arrow a' + t.t + '">' + t.ar + '</span>' +
+  '<span class="py ' + toneClass(t.t) + '">' + t.py + ' <span class="hanzi muted" style="font-size:1.1rem;">' + t.zh + '</span></span>' +
+  '<span class="desc"><b>' + t.name + '</b><br>' + t.desc + '</span>' +
+  '<button class="snd" data-say="' + t.zh + '" aria-label="Nghe ' + t.py + '">🔊</button></div>'
+).join('');
+
+$('#ladders').innerHTML = LADDERS.map(l =>
+  '<div class="card" style="text-align:center;"><b style="font-size:1.1rem;">' + l.name + '</b>' +
+  '<div class="grid" style="grid-template-columns:1fr 1fr; margin-top:.5rem;">' +
+  l.cells.map((c, i) =>
+    '<button class="snd" data-say="' + c.h + '" style="width:100%; height:3.2rem; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center;">' +
+    '<span class="py ' + toneClass(i + 1) + '" style="font-size:1.25rem; font-weight:700;">' + c.py + '</span>' +
+    '<span class="hanzi muted" style="font-size:.85rem;">' + c.h + '</span></button>'
+  ).join('') + '</div></div>'
+).join('');
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-say]');
+  if (b) speak(b.dataset.say);
+});
+
+// ================= ĐIỂM BTVN =================
+const TOTAL_Q = 28;
+let score = {done: 0, correct: 0};
+try {
+  const saved = JSON.parse(localStorage.getItem('pinyin-btvn-4') || 'null');
+  if (saved && typeof saved.done === 'number' && typeof saved.correct === 'number') score = saved;
+} catch (e) {}
+function saveScore() {
+  try { localStorage.setItem('pinyin-btvn-4', JSON.stringify(score)); } catch (e) {}
+}
+function updateScore() {
+  $('#scoreText').textContent = 'Đã làm ' + score.done + '/' + TOTAL_Q + ' · Đúng ' + score.correct + ' ⭐';
+  $('#scoreFill').style.width = Math.round(100 * score.done / TOTAL_Q) + '%';
+  if (score.done >= TOTAL_Q) {
+    const pct = Math.round(100 * score.correct / TOTAL_Q);
+    const msg = $('#doneBanner');
+    msg.hidden = false;
+    msg.textContent = '🎉 Bé đã hoàn thành bài tập về nhà! Đúng ' + score.correct + '/' + TOTAL_Q +
+      ' câu (' + pct + '%). Chụp màn hình gửi cô nhé 📸';
+    const end = $('#endBanner');
+    end.hidden = false;
+    end.textContent = '🏁 Hết bài rồi! Bé giỏi lắm. Ngày mai cô có bài mới cho bé nhé!';
+  }
+}
+function record(isCorrect) {
+  score.done++;
+  if (isCorrect) score.correct++;
+  saveScore();
+  updateScore();
+}
+updateScore();
+
+const TONE_META = [
+  {n:1, ar:'→', nm:'Thanh 1 — ngang cao'},
+  {n:2, ar:'↗', nm:'Thanh 2 — đi lên'},
+  {n:3, ar:'↘↗', nm:'Thanh 3 — lún xuống'},
+  {n:4, ar:'↘', nm:'Thanh 4 — rơi xuống'},
+];
+
+// ================= BÀI 1: NGHE & ĐIỀN TỪ THIẾU =================
+const FILL = [
+  {w:0,  pre:'hú',   post:'',  ans:'dié', opts:['dié','diē','bié','xié']},
+  {w:3,  pre:'bái',  post:'',  ans:'xuě', opts:['xuě','xué','yuè','xiě']},
+  {w:4,  pre:'hǎo',  post:'',  ans:'chī', opts:['chī','chí','chǐ','chì']},
+  {w:2,  pre:'nǚ',   post:'',  ans:'hái', opts:['hái','hǎi','hài','guāi']},
+  {w:1,  pre:'',     post:'jie', ans:'jiě', opts:['jiě','jié','jiē','jiè']},
+  {w:6,  pre:'shuǐ', post:'',  ans:'chí', opts:['chí','chī','qí','jì']},
+  {w:5,  pre:'lǎo',  post:'',  ans:'shī', opts:['shī','shí','shǐ','shì']},
+  {w:7,  pre:'qì',   post:'',  ans:'chē', opts:['chē','chě','chè','zhē']},
+  {w:8,  pre:'xiǎo', post:'',  ans:'zhū', opts:['zhū','zhú','zhǔ','zhù']},
+  {w:9,  pre:'dà',   post:'',  ans:'shù', opts:['shù','shū','shǔ','sù']},
+];
+let fillIdx = 0, fillTried = false, fillLocked = false;
+function renderFill() {
+  const q = FILL[fillIdx];
+  const w = WORDS[q.w];
+  $('#hwFill').innerHTML =
+    '<div class="qhead"><span class="qnum">Câu ' + (fillIdx + 1) + '/' + FILL.length + '</span>' +
+    (fillLocked ? '<span class="qdone">✔ đã trả lời</span>' : '') + '</div>' +
+    '<div class="qem">' + w.e + '</div>' +
+    '<button class="btn" id="fillPlay">🔊 Nghe từ</button>' +
+    '<div class="qpy">' + (q.pre ? '<span class="py ' + toneClass(toneOf(q.pre)) + '">' + q.pre + '</span> ' : '') +
+    '<span class="blank" id="fillBlank">▢</span>' +
+    (q.post ? ' <span class="py" style="opacity:.6;">' + q.post + '</span>' : '') + '</div>' +
+    '<div class="choice-row">' +
+    q.opts.map(o => '<button class="choice chip" data-a="' + o + '"><span class="py ' + toneClass(toneOf(o)) + '">' + o + '</span></button>').join('') +
+    '</div>' +
+    '<p class="feedback" id="fillFb"></p>' +
+    '<button class="btn ghost" id="fillNext" hidden>Câu tiếp →</button>';
+  $('#fillPlay').addEventListener('click', () => speak(w.h));
+  if (!fillTried) speak(w.h);
+  $('#hwFill').querySelectorAll('.choice').forEach(c => c.addEventListener('click', () => {
+    if (fillLocked) return;
+    const fb = $('#fillFb');
+    if (!fillTried) {
+      fillTried = true;
+      if (c.dataset.a === q.ans) record(true);
+    }
+    if (c.dataset.a === q.ans) {
+      fillLocked = true;
+      c.classList.add('right');
+      const blank = $('#fillBlank');
+      blank.textContent = q.ans;
+      blank.className = 'filled-ok';
+      fb.innerHTML = '🎉 Đúng rồi! <b>' + w.p + '</b> <span class="hanzi">' + w.h + '</span> là ' + w.v + '.';
+      fb.className = 'feedback ok';
+      $('#fillNext').hidden = false;
+      speak(w.h);
+    } else {
+      c.classList.add('wrong');
+      fb.textContent = 'Chưa đúng — nghe lại rồi chọn âm khác nhé!';
+      fb.className = 'feedback no';
+      speak(w.h);
+    }
+  }));
+  $('#fillNext').addEventListener('click', () => {
+    fillIdx++;
+    fillTried = false; fillLocked = false;
+    if (fillIdx < FILL.length) renderFill();
+    else $('#hwFill').innerHTML = '<p class="feedback ok">🎊 Hết bài 1! Bé chuyển sang bài 2 nhé.</p>';
+  });
+}
+renderFill();
+
+// ================= BÀI 2: NGHE & CHỌN TRANH =================
+let hwPic = null;
+function newHwPic() {
+  const w = randWord();
+  const opts = [w, ...twoOthers(w)].sort(() => Math.random() - 0.5);
+  hwPic = {w, opts, tried: false, locked: false};
+  renderHwPic();
+  speak(w.h);
+}
+function renderHwPic() {
+  const {w, opts} = hwPic;
+  $('#hwPic').innerHTML =
+    '<button class="btn" id="picPlay" style="font-size:1.4rem; padding:.7rem 1.8rem;">🔊 Nghe</button>' +
+    '<div class="choice-row">' +
+    opts.map(o => '<button class="choice small" data-p="' + o.p + '">' + o.e + '<span class="lbl">' + o.v + '</span></button>').join('') +
+    '</div>' +
+    '<p class="feedback" id="picFb"></p>' +
+    '<button class="btn ghost" id="picNext">Câu tiếp →</button>';
+  $('#picPlay').addEventListener('click', () => speak(w.h));
+  $('#hwPic').querySelectorAll('.choice').forEach(c => c.addEventListener('click', () => {
+    if (hwPic.locked) return;
+    const fb = $('#picFb');
+    if (!hwPic.tried) {
+      hwPic.tried = true;
+      if (c.dataset.p === w.p) record(true);
+    }
+    if (c.dataset.p === w.p) {
+      hwPic.locked = true;
+      c.classList.add('right');
+      fb.innerHTML = '🎉 Chuẩn luôn! <b class="py-wrap">' + coloredPinyin(w) + '</b> <span class="hanzi">' + w.h + '</span>.';
+      fb.className = 'feedback ok';
+      speak(w.h);
+    } else {
+      c.classList.add('wrong');
+      fb.textContent = 'Chưa đúng — nghe lại nhé!';
+      fb.className = 'feedback no';
+      speak(w.h);
+    }
+  }));
+  $('#picNext').addEventListener('click', () => { hwPicCount++; if (hwPicCount < 5) newHwPic(); else $('#hwPic').innerHTML = '<p class="feedback ok">🎊 Hết bài 2! Sang bài 3 nhé.</p>'; });
+}
+let hwPicCount = 0;
+newHwPic();
+
+// ================= BÀI 3: NGHE & KHOANH THANH ĐIỆU =================
+const TONE_Q = [
+  {py:'zhū',  h:'猪', key:1}, {py:'shī', h:'师', key:1}, {py:'chí', h:'池', key:2},
+  {py:'dié',  h:'蝶', key:2}, {py:'shuǐ',h:'水', key:3}, {py:'jiě', h:'姐', key:3},
+  {py:'xuě',  h:'雪', key:3}, {py:'shù', h:'树', key:4},
+];
+let toneIdx = 0, toneTried = false, toneLocked = false;
+function renderHwTone() {
+  const q = TONE_Q[toneIdx];
+  $('#hwTone').innerHTML =
+    '<div class="qhead"><span class="qnum">Câu ' + (toneIdx + 1) + '/' + TONE_Q.length + '</span>' +
+    (toneLocked ? '<span class="qdone">✔ đã trả lời</span>' : '') + '</div>' +
+    '<button class="btn" id="tonePlay">🔊 Nghe âm tiết</button>' +
+    '<div class="qpy"><span class="py">' + unmark(q.py) + '</span></div>' +
+    '<div class="choice-row">' +
+    TONE_META.map(m => '<button class="choice tn" data-t="' + m.n + '" aria-label="' + m.nm + '"><span class="ar a' + m.n + '">' + m.ar + '</span>' + m.n + '</button>').join('') +
+    '</div>' +
+    '<p class="feedback" id="toneFb"></p>' +
+    '<button class="btn ghost" id="toneNext" hidden>Câu tiếp →</button>';
+  $('#tonePlay').addEventListener('click', () => speak(q.h));
+  if (!toneTried) speak(q.h);
+  $('#hwTone').querySelectorAll('.choice').forEach(c => c.addEventListener('click', () => {
+    if (toneLocked) return;
+    const fb = $('#toneFb');
+    if (!toneTried) {
+      toneTried = true;
+      if (Number(c.dataset.t) === q.key) record(true);
+    }
+    if (Number(c.dataset.t) === q.key) {
+      toneLocked = true;
+      c.classList.add('right');
+      fb.innerHTML = '🎉 Đúng rồi! "' + q.py + '" là thanh ' + q.key + '.';
+      fb.className = 'feedback ok';
+      $('#toneNext').hidden = false;
+      speak(q.h);
+    } else {
+      c.classList.add('wrong');
+      fb.textContent = 'Chưa đúng — nghe lại nhé!';
+      fb.className = 'feedback no';
+      speak(q.h);
+    }
+  }));
+  $('#toneNext').addEventListener('click', () => {
+    toneIdx++;
+    toneTried = false; toneLocked = false;
+    if (toneIdx < TONE_Q.length) renderHwTone();
+    else $('#hwTone').innerHTML = '<p class="feedback ok">🎊 Hết bài 3! Sang bài 4 nhé.</p>';
+  });
+}
+renderHwTone();
+
+// ================= BÀI 4: ĐỌC PINYIN & CHỌN NGHĨA =================
+const READ = [6, 15, 11, 13, 17]; // qìchē, xiǎohóu, niúnǎi, shuìjiào, gāolóu
+let readIdx = 0, readTried = false, readLocked = false;
+function renderRead() {
+  const w = WORDS[READ[readIdx]];
+  const opts = [w, ...twoOthers(w)].sort(() => Math.random() - 0.5);
+  $('#hwRead').innerHTML =
+    '<div class="qhead"><span class="qnum">Câu ' + (readIdx + 1) + '/' + READ.length + '</span>' +
+    (readLocked ? '<span class="qdone">✔ đã trả lời</span>' : '') + '</div>' +
+    '<p class="muted">Đọc to thẻ pinyin này xem là từ gì?</p>' +
+    '<div class="qpy"><span class="py-wrap">' + coloredPinyin(w) + '</span></div>' +
+    '<div class="choice-row">' +
+    opts.map(o => '<button class="choice small" data-p="' + o.p + '">' + o.e + '<span class="lbl">' + o.v + '</span></button>').join('') +
+    '</div>' +
+    '<p class="feedback" id="readFb"></p>' +
+    '<button class="btn ghost" id="readNext" hidden>Câu tiếp →</button>';
+  $('#hwRead').querySelectorAll('.choice').forEach(c => c.addEventListener('click', () => {
+    if (readLocked) return;
+    const fb = $('#readFb');
+    if (!readTried) {
+      readTried = true;
+      if (c.dataset.p === w.p) record(true);
+    }
+    if (c.dataset.p === w.p) {
+      readLocked = true;
+      c.classList.add('right');
+      fb.innerHTML = '🎉 Bé đọc chuẩn! <b class="py-wrap">' + coloredPinyin(w) + '</b> <span class="hanzi">' + w.h + '</span> là ' + w.v + '.';
+      fb.className = 'feedback ok';
+      $('#readNext').hidden = false;
+      speak(w.h);
+    } else {
+      c.classList.add('wrong');
+      fb.textContent = 'Chưa đúng — đọc lại thẻ pinyin nhé!';
+      fb.className = 'feedback no';
+    }
+  }));
+  $('#readNext').addEventListener('click', () => {
+    readIdx++;
+    readTried = false; readLocked = false;
+    if (readIdx < READ.length) renderRead();
+    else $('#hwRead').innerHTML = '<p class="feedback ok">🎊 Hết bài 4! Bé đã làm xong bài tập về nhà!</p>';
+  });
+}
+renderRead();
+</script>
