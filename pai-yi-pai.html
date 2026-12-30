@@ -1,0 +1,366 @@
+<title>排一排 · 选一选</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="拼音乐园小游戏：排一排（听音排序音节）和听音选字。声母 b p m f d t n l g k h j q x 及 zhi chi shi ri，韵母 a o e i u ü ai ei ui ao ou iu ie üe，四个声调。界面全中文。">
+<style>
+/* ---- Design plan ----
+   Giữ hệ pinyin-vui-vẻ: nền giấy ấm, 4 màu thanh điệu (1 đỏ, 2 teal, 3 xanh dương, 4 tím).
+   Toàn bộ chữ giao diện bằng chữ Hán (font ZCOOL KuaiLe, trẻ em) + pinyin nhỏ + emoji.
+   Hai trò chơi xếp chồng: 第一关 排音节, 第二关 听音选字. */
+:root {
+  --bg: #FFF7E9;
+  --card: #FFFFFF;
+  --fg: #3B2E25;
+  --muted: #8A7A6D;
+  --line: #F0E2CC;
+  --soft: #FFEFD6;
+  --accent: #F4772E;
+  --accent-soft: #FFE3CC;
+  --t1: #EF476F;
+  --t2: #1FA99C;
+  --t3: #3A86FF;
+  --t4: #8338EC;
+  --ok: #1FA99C;
+  --no: #EF476F;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Nunito', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 3rem;
+}
+.wrap { max-width: 720px; margin: 0 auto; }
+h1, h2, .btn, .chip, .choice, .zh-big {
+  font-family: 'ZCOOL KuaiLe', 'Baloo 2', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+h1 { font-size: 1.8rem; margin: 1.2rem 0 .2rem; }
+h2 { font-size: 1.35rem; margin: 1.8rem 0 .6rem; }
+p { margin: .4rem 0; }
+.muted { color: var(--muted); font-size: .9rem; }
+.py { font-family: 'Baloo 2', 'Nunito', sans-serif; }
+.pinyin-note { color: var(--muted); font-size: .82rem; font-family: 'Baloo 2', sans-serif; letter-spacing: .02em; }
+.hanzi { font-family: 'ZCOOL KuaiLe', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 1rem; }
+.note { background: var(--soft); border-radius: 14px; padding: .8rem 1rem; font-size: .95rem; margin: .8rem 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  border: 2px solid var(--accent); background: var(--accent); color: #fff;
+  border-radius: 12px; padding: .5rem 1.1rem; font-size: 1.05rem; cursor: pointer;
+}
+.btn.ghost { background: var(--card); color: var(--accent); }
+.snd {
+  border: 2px solid var(--line); background: var(--soft);
+  border-radius: 999px; width: 2.6rem; height: 2.6rem; cursor: pointer;
+  font-size: 1.15rem; line-height: 1; flex: none;
+}
+.snd:active { transform: scale(.92); }
+
+.t1 { color: var(--t1); } .t2 { color: var(--t2); } .t3 { color: var(--t3); } .t4 { color: var(--t4); }
+.tone {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.6rem; height: 1.6rem; border-radius: 999px; color: #fff;
+  font-size: .85rem; font-weight: 700; font-family: 'Baloo 2', sans-serif;
+}
+.tone.b1 { background: var(--t1); } .tone.b2 { background: var(--t2); }
+.tone.b3 { background: var(--t3); } .tone.b4 { background: var(--t4); }
+.tone.b0 { background: var(--muted); width: auto; padding: 0 .5rem; font-size: .7rem; }
+
+.scoreline {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: 1.05rem; font-weight: 700; margin-top: .6rem;
+}
+
+/* ===== 关一 · 排音节 ===== */
+.quiz { max-width: 480px; margin: 0 auto; text-align: center; }
+.qem { font-size: 3.4rem; line-height: 1.1; margin: .4rem 0; }
+.seq { font-size: 1.7rem; font-weight: 700; min-height: 2.4rem; letter-spacing: .05em; }
+.chips { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+.chip {
+  font-size: 1.5rem; padding: .7rem 1.2rem; border-radius: 14px;
+  border: 2.5px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer;
+}
+.chip.used { opacity: .35; cursor: default; }
+.chip.right { border-color: var(--ok); background: #E2F7F3; }
+.chip.wrong { border-color: var(--no); background: #FDE7EC; animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.feedback { min-height: 1.8rem; font-weight: 700; margin-top: .4rem; font-size: 1.15rem; }
+.feedback.ok { color: var(--ok); } .feedback.no { color: var(--no); }
+
+/* ===== 关二 · 听音选字 ===== */
+.choice-row { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; }
+.choice {
+  display: flex; flex-direction: column; align-items: center; gap: .2rem;
+  width: 7.2rem; padding: .9rem .4rem; border-radius: 16px;
+  border: 2.5px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer;
+}
+.choice .em { font-size: 2.2rem; line-height: 1.1; }
+.choice .zh-big { font-size: 1.7rem; line-height: 1.2; }
+.choice .py-small { font-size: .95rem; font-family: 'Baloo 2', sans-serif; }
+.choice.right { border-color: var(--ok); background: #E2F7F3; }
+.choice.wrong { border-color: var(--no); background: #FDE7EC; animation: shake .3s; }
+.big-snd { font-size: 1.5rem; padding: .8rem 1.8rem; border-radius: 999px; }
+</style>
+
+<div class="wrap">
+  <h1>排一排 · 选一选 🎯</h1>
+  <p class="muted hanzi">拼音小游戏</p>
+  <p class="pinyin-note">pái yi pái · xuǎn yi xuǎn — pīnyīn xiǎo yóuxì</p>
+  <div class="note hanzi">请点 🔊 听一听，再用小手指 <b>排一排</b>、<b>选一选</b>。<span class="pinyin-note">qǐng diǎn lǎba tīng yi tīng — zài pái yi pái, xuǎn yi xuǎn</span></div>
+
+  <!-- ============ 关一：排音节 ============ -->
+  <h2 class="hanzi">第一关 · 排音节 🧩</h2>
+  <p class="pinyin-note">dì yī guān · pái yīnjié — 听一听，按顺序排一排！</p>
+  <div class="card quiz" id="paiBox"></div>
+  <div class="scoreline hanzi">⭐ 排对了 <span id="paiScore">0</span> 组 <span class="pinyin-note">yǐ pái duì</span></div>
+
+  <!-- ============ 关二：听音选字 ============ -->
+  <h2 class="hanzi">第二关 · 听音选字 👂</h2>
+  <p class="pinyin-note">dì èr guān · tīng yīn xuǎn zì — 听一听，选出对的词语！</p>
+  <div class="card quiz" id="xuanBox"></div>
+  <div class="scoreline hanzi">⭐ 选对了 <span id="xuanScore">0</span> 题 <span class="pinyin-note">yǐ xuǎn duì</span></div>
+</div>
+
+<script>
+// ============ 词库 (từ vựng tích lũy bài 1–4, đã kiểm tra quy tắc) ============
+// p = pinyin, s = âm tiếng, h = chữ Hán, e = emoji
+const WORDS = [
+  {p:'kāfēi',    s:['kā','fēi'],    h:'咖啡', e:'☕'},
+  {p:'dīdā',     s:['dī','dā'],     h:'滴答', e:'⏰'},
+  {p:'lǎomāo',   s:['lǎo','māo'],   h:'老猫', e:'🐱'},
+  {p:'dàmǐ',     s:['dà','mǐ'],     h:'大米', e:'🍚'},
+  {p:'mǎlù',     s:['mǎ','lù'],     h:'马路', e:'🛣️'},
+  {p:'kělè',     s:['kě','lè'],     h:'可乐', e:'🥤'},
+  {p:'měilì',    s:['měi','lì'],    h:'美丽', e:'🌺'},
+  {p:'bǎobèi',   s:['bǎo','bèi'],   h:'宝贝', e:'💎'},
+  {p:'dǎgǔ',     s:['dǎ','gǔ'],     h:'打鼓', e:'🥁'},
+  {p:'dǎkāi',    s:['dǎ','kāi'],    h:'打开', e:'📦'},
+  {p:'mùmǎ',     s:['mù','mǎ'],     h:'木马', e:'🎠'},
+  {p:'dàmǎ',     s:['dà','mǎ'],     h:'大马', e:'🐴'},
+  {p:'dàdì',     s:['dà','dì'],     h:'大地', e:'🌏'},
+  {p:'dìtú',     s:['dì','tú'],     h:'地图', e:'🗺️'},
+  {p:'báitù',    s:['bái','tù'],    h:'白兔', e:'🐰'},
+  {p:'mófǎ',     s:['mó','fǎ'],     h:'魔法', e:'✨'},
+  {p:'pùbù',     s:['pù','bù'],     h:'瀑布', e:'💦'},
+  {p:'máobǐ',    s:['máo','bǐ'],    h:'毛笔', e:'🖌️'},
+  {p:'píbāo',    s:['pí','bāo'],    h:'皮包', e:'👜'},
+  {p:'fùmǔ',     s:['fù','mǔ'],     h:'父母', e:'👨‍👩‍👧'},
+  {p:'nǔlì',     s:['nǔ','lì'],     h:'努力', e:'💪'},
+  {p:'xiǎogǒu',  s:['xiǎo','gǒu'],  h:'小狗', e:'🐶'},
+  {p:'xiǎohóu',  s:['xiǎo','hóu'],  h:'小猴', e:'🐵'},
+  {p:'xiǎoniǎo', s:['xiǎo','niǎo'], h:'小鸟', e:'🐦'},
+  {p:'xiǎoniú',  s:['xiǎo','niú'],  h:'小牛', e:'🐮'},
+  {p:'xiǎojiǎo', s:['xiǎo','jiǎo'], h:'小脚', e:'🦶'},
+  {p:'xiǎoqiáo', s:['xiǎo','qiáo'], h:'小桥', e:'🌉'},
+  {p:'niúnǎi',   s:['niú','nǎi'],   h:'牛奶', e:'🥛'},
+  {p:'hǎiguī',   s:['hǎi','guī'],   h:'海龟', e:'🐢'},
+  {p:'gāolóu',   s:['gāo','lóu'],   h:'高楼', e:'🏢'},
+  {p:'huílái',   s:['huí','lái'],   h:'回来', e:'🔙'},
+  {p:'kuàilái',  s:['kuài','lái'],  h:'快来', e:'🏃'},
+  {p:'xiǎozhū',  s:['xiǎo','zhū'],  h:'小猪', e:'🐷'},
+  {p:'zhīzhū',   s:['zhī','zhū'],   h:'蜘蛛', e:'🕷️'},
+  {p:'dàshù',    s:['dà','shù'],    h:'大树', e:'🌳'},
+  {p:'shūbāo',   s:['shū','bāo'],   h:'书包', e:'🎒'},
+  {p:'lǎoshī',   s:['lǎo','shī'],   h:'老师', e:'👩‍🏫'},
+  {p:'qìchē',    s:['qì','chē'],    h:'汽车', e:'🚗'},
+  {p:'shāfā',    s:['shā','fā'],    h:'沙发', e:'🛋️'},
+  {p:'shuìjiào', s:['shuì','jiào'], h:'睡觉', e:'😴'},
+  {p:'hēshuǐ',   s:['hē','shuǐ'],   h:'喝水', e:'💧'},
+  {p:'shāokǎo',  s:['shāo','kǎo'],  h:'烧烤', e:'🍢'},
+  {p:'niúròu',   s:['niú','ròu'],   h:'牛肉', e:'🥩'},
+  {p:'shuǐjiǎo', s:['shuǐ','jiǎo'], h:'水饺', e:'🥟'},
+  {p:'shuǐchí',  s:['shuǐ','chí'],  h:'水池', e:'🏊'},
+  {p:'chūfā',    s:['chū','fā'],    h:'出发', e:'🏁'},
+  {p:'húdié',    s:['hú','dié'],    h:'蝴蝶', e:'🦋'},
+  {p:'jiějie',   s:['jiě','jie'],   h:'姐姐', e:'👧'},
+  {p:'nǚhái',    s:['nǚ','hái'],    h:'女孩', e:'🧒'},
+  {p:'báixuě',   s:['bái','xuě'],   h:'白雪', e:'❄️'},
+  {p:'hǎochī',   s:['hǎo','chī'],   h:'好吃', e:'😋'},
+];
+
+// ============ Tiện ích ============
+const $ = (sel) => document.querySelector(sel);
+function toneOf(syl) {
+  const m = syl.normalize('NFD').replace(/[\u0308\u0311]/g, '').match(/[\u0300-\u036f]/);
+  if (m) {
+    const c = m[0];
+    if ('\u0304' === c) return 1;
+    if ('\u0301' === c || '\u030D' === c) return 2;
+    if ('\u030C' === c) return 3;
+    if ('\u0300' === c || '\u030F' === c) return 4;
+  }
+  return 0;
+}
+function toneClass(t) { return t >= 1 && t <= 4 ? 't' + t : ''; }
+function coloredPinyin(w) {
+  return w.s.map(s => '<span class="py ' + toneClass(toneOf(s)) + '">' + s + '</span>').join('');
+}
+function randWord(exclude) {
+  const pool = WORDS.filter(w => w !== exclude);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function twoOthers(w) {
+  const a = randWord(w);
+  let b = randWord(w);
+  while (b === a) b = randWord(w);
+  return [a, b];
+}
+
+// ============ Tiếng đọc ============
+let zhVoice = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    zhVoice = vs.find(v => v.lang === 'zh-CN' && /female|Xiaoxiao|Huihui|Yaoyao/i.test(v.name))
+      || vs.find(v => v.lang === 'zh-CN') || vs.find(v => v.lang && v.lang.startsWith('zh')) || null;
+  } catch (e) { zhVoice = null; }
+}
+if ('speechSynthesis' in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (zhVoice) u.voice = zhVoice;
+    u.lang = 'zh-CN';
+    u.rate = 0.75;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ============ Điểm số ============
+let score = {pai: 0, xuan: 0};
+try {
+  const saved = JSON.parse(localStorage.getItem('pinyin-pai-xuan') || 'null');
+  if (saved && typeof saved.pai === 'number' && typeof saved.xuan === 'number') score = saved;
+} catch (e) {}
+function saveScore() {
+  try { localStorage.setItem('pinyin-pai-xuan', JSON.stringify(score)); } catch (e) {}
+}
+function addPoint(kind) {
+  score[kind]++;
+  saveScore();
+  $('#paiScore').textContent = score.pai;
+  $('#xuanScore').textContent = score.xuan;
+}
+$('#paiScore').textContent = score.pai;
+$('#xuanScore').textContent = score.xuan;
+
+// ============ 关一：排音节 ============
+let pai = null;
+function newPai() {
+  const w = randWord();
+  const decoys = [];
+  while (decoys.length < 2) {
+    const o = randWord(w);
+    const syl = o.s[Math.floor(Math.random() * o.s.length)];
+    if (!w.s.includes(syl) && !decoys.includes(syl)) decoys.push(syl);
+  }
+  pai = {w, chips: [...w.s, ...decoys].sort(() => Math.random() - 0.5), seq: [], done: false};
+  renderPai();
+  speak(w.h);
+}
+function renderPai() {
+  const used = new Set(pai.seq);
+  $('#paiBox').innerHTML =
+    '<div class="qem">' + pai.w.e + '</div>' +
+    '<button class="btn big-snd" id="paiPlay">🔊 再听一听</button>' +
+    '<p class="seq" id="paiSeq">' + (pai.seq.length ? pai.seq.map(i => pai.chips[i]).join(' + ') : '<span class="muted hanzi">按顺序点一点…</span>') + '</p>' +
+    '<div class="chips">' +
+    pai.chips.map((s, i) =>
+      '<button class="chip ' + (used.has(i) ? 'used' : '') + '" data-i="' + i + '">' +
+      '<span class="py ' + toneClass(toneOf(s)) + '">' + s + '</span></button>'
+    ).join('') + '</div>' +
+    '<p class="feedback" id="paiFb"></p>' +
+    '<div style="margin-top:.6rem;"><button class="btn ghost" id="paiReset">↺ 重新排</button> <button class="btn ghost" id="paiNext" hidden>下一组 →</button></div>';
+  $('#paiPlay').addEventListener('click', () => speak(pai.w.h));
+  $('#paiReset').addEventListener('click', () => { pai.seq = []; pai.done = false; renderPai(); });
+  $('#paiNext').addEventListener('click', newPai);
+  $('#paiBox').querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+    if (chip.classList.contains('used') || pai.done) return;
+    pai.seq.push(Number(chip.dataset.i));
+    const chosen = pai.seq.map(i => pai.chips[i]);
+    if (chosen.length === pai.w.s.length) {
+      const fb = $('#paiFb');
+      const correct = chosen.every((s, i) => s === pai.w.s[i]);
+      if (correct) {
+        pai.done = true;
+        fb.innerHTML = '✅ 对啦，真棒！<b class="py">' + pai.w.p + '</b> <span class="hanzi">' + pai.w.h + '</span> +1⭐';
+        fb.className = 'feedback ok';
+        addPoint('pai');
+        speak(pai.w.h);
+        $('#paiNext').hidden = false;
+        $('#paiBox').querySelectorAll('.chip').forEach(c => c.classList.add('used'));
+      } else {
+        fb.textContent = '❌ 不对哦，再听一听！';
+        fb.className = 'feedback no';
+        $('#paiBox').querySelectorAll('.chip').forEach(c => c.classList.add('wrong'));
+        const box = $('#paiBox');
+        setTimeout(() => {
+          pai.seq = [];
+          renderPai();
+          speak(pai.w.h);
+        }, 900);
+      }
+    } else {
+      renderPai();
+    }
+  }));
+}
+newPai();
+
+// ============ 关二：听音选字 ============
+let xuan = null;
+function newXuan() {
+  const w = randWord();
+  const opts = [w, ...twoOthers(w)].sort(() => Math.random() - 0.5);
+  xuan = {w, opts, done: false};
+  renderXuan();
+  speak(w.h);
+}
+function renderXuan() {
+  $('#xuanBox').innerHTML =
+    '<button class="btn big-snd" id="xuanPlay">🔊 听一听</button>' +
+    '<div class="choice-row">' +
+    xuan.opts.map(o =>
+      '<button class="choice" data-p="' + o.p + '">' +
+      '<span class="em">' + o.e + '</span>' +
+      '<span class="zh-big">' + o.h + '</span>' +
+      '<span class="py-small">' + o.s.map(s => '<span class="py ' + toneClass(toneOf(s)) + '">' + s + '</span>').join(' ') + '</span>' +
+      '</button>'
+    ).join('') + '</div>' +
+    '<p class="feedback" id="xuanFb"></p>' +
+    '<button class="btn ghost" id="xuanNext">下一题 →</button>';
+  $('#xuanPlay').addEventListener('click', () => speak(xuan.w.h));
+  $('#xuanBox').querySelectorAll('.choice').forEach(c => c.addEventListener('click', () => {
+    if (xuan.done) return;
+    const fb = $('#xuanFb');
+    if (c.dataset.p === xuan.w.p) {
+      xuan.done = true;
+      c.classList.add('right');
+      fb.innerHTML = '✅ 对啦，真棒！<b class="py">' + xuan.w.p + '</b> <span class="hanzi">' + xuan.w.h + '</span> +1⭐';
+      fb.className = 'feedback ok';
+      addPoint('xuan');
+      speak(xuan.w.h);
+    } else {
+      c.classList.add('wrong');
+      fb.textContent = '❌ 不对哦，再听一听！';
+      fb.className = 'feedback no';
+      speak(xuan.w.h);
+    }
+  }));
+  $('#xuanNext').addEventListener('click', newXuan);
+}
+newXuan();
+</script>
